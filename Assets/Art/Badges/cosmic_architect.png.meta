@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 5af5641c084bc5243a1be284c4e1504a
+guid: ccbca9e6a88841f4a909f7a645576060
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 58739036923892445
-    second: PENUP_20261001_191932_0
+      213: 4576172479274811335
+    second: cosmic_architect_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: PENUP_20261001_191932_0
+      name: cosmic_architect_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 263
-        height: 397
+        width: 512
+        height: 490
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: dd21c46c7dea0d000800000000000000
-      internalID: 58739036923892445
+      spriteID: 7cff712df94d18f30800000000000000
+      internalID: 4576172479274811335
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      PENUP_20261001_191932_0: 58739036923892445
+      cosmic_architect_0: 4576172479274811335
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

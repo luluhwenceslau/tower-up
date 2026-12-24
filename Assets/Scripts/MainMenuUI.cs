@@ -341,7 +341,7 @@ public class MainMenuUI : MonoBehaviour
         Rect listRect = new Rect(margin, margin * 0.55f + headerHeight, Screen.width - margin * 2f,
             Screen.height - (margin * 1.1f + headerHeight + backHeight + margin));
         float rowGap = Mathf.Clamp(listRect.height * 0.018f, 7f, 14f);
-        float rowHeight = Mathf.Clamp((listRect.height - rowGap * (MilestoneAnnouncer.AchievementCount - 1)) / MilestoneAnnouncer.AchievementCount, 72f, 108f);
+        float rowHeight = Mathf.Clamp(listRect.height * 0.24f, 132f, 176f);
         float contentHeight = MilestoneAnnouncer.AchievementCount * rowHeight + (MilestoneAnnouncer.AchievementCount - 1) * rowGap;
         Rect view = new Rect(0f, 0f, listRect.width - 16f, contentHeight);
         scroll = GUI.BeginScrollView(listRect, scroll, view);

@@ -131,7 +131,19 @@ public class GameHUD : MonoBehaviour
             spriteRect.width / sprite.texture.width,
             spriteRect.height / sprite.texture.height
         );
-        GUI.DrawTextureWithTexCoords(rect, sprite.texture, uv, true);
+        float aspect = spriteRect.width / Mathf.Max(spriteRect.height, 1f);
+        Rect fitted = rect;
+        if (aspect > 1f)
+        {
+            fitted.height = rect.width / aspect;
+            fitted.y += (rect.height - fitted.height) * 0.5f;
+        }
+        else
+        {
+            fitted.width = rect.height * aspect;
+            fitted.x += (rect.width - fitted.width) * 0.5f;
+        }
+        GUI.DrawTextureWithTexCoords(fitted, sprite.texture, uv, true);
     }
 
     private static string FormatTime(float seconds)

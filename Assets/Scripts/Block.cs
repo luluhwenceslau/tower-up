@@ -74,8 +74,10 @@ public class Block : MonoBehaviour
         if (blockBounds.size.x <= 0f || windowBounds.size.x <= 0f)
             return;
 
-        float targetWindowWidth = blockBounds.size.x * 0.3f;
-        float windowScale = targetWindowWidth / windowBounds.size.x;
+        float targetWindowHeight = blockBounds.size.y * 0.40f;
+        float windowScale = targetWindowHeight / windowBounds.size.y;
+        if (windowSprite.name.IndexOf("fancy_window", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            windowScale *= 1.12f;
         float scaledWindowWidth = windowBounds.size.x * windowScale;
         float sideGap = (blockBounds.size.x - scaledWindowWidth * 2f) / 3f;
         float leftCenterX = blockBounds.min.x + sideGap + scaledWindowWidth * 0.5f;

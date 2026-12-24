@@ -32,6 +32,7 @@ public class GameOverUI : MonoBehaviour
     private Texture2D progressCircleTexture;
     private Texture2D panelTexture;
     private int nextAchievement = -1;
+    private int currentAchievement = -1;
     private Action menuAction;
     private Action restartAction;
     private Action resumeAction;
@@ -78,7 +79,8 @@ public class GameOverUI : MonoBehaviour
         float bestTime,
         int bestBlocks,
         int bestPerfectStreak,
-        int nextAchievementIndex
+        int nextAchievementIndex,
+        int currentAchievementIndex
     )
     {
         isVisible = true;
@@ -90,6 +92,7 @@ public class GameOverUI : MonoBehaviour
         previousBestBlocks = bestBlocks;
         previousBestPerfectStreak = bestPerfectStreak;
         nextAchievement = nextAchievementIndex;
+        currentAchievement = currentAchievementIndex;
     }
 
     public void ShowPaused(float elapsedTime, int blocks, int perfectStreak)
@@ -173,21 +176,42 @@ public class GameOverUI : MonoBehaviour
         GUI.color = new Color(0.10f, 0.16f, 0.25f, 0.95f);
         GUI.DrawTexture(rect, Texture2D.whiteTexture);
         GUI.color = Color.white;
+        float padding = Mathf.Clamp(rect.width * 0.04f, 12f, 28f);
+        int headingSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.075f, rect.height * 0.18f), 20f, 38f));
+        GUIStyle sectionStyle = new GUIStyle(dividerStyle) { fontSize = headingSize, normal = { textColor = Color.white } };
+        Rect reachedTitleRect = new Rect(rect.x + padding, rect.y + rect.height * 0.015f, rect.width - padding * 2f, rect.height * 0.14f);
+        string reachedTitle = currentAchievement >= 0 ? "ACHIEVEMENT REACHED" : "ACHIEVEMENT";
+        GUI.Label(reachedTitleRect, reachedTitle, sectionStyle);
+        if (currentAchievement >= 0)
+        {
+            Sprite reachedBadge = achievementBadges != null && currentAchievement < achievementBadges.Length
+                ? achievementBadges[currentAchievement]
+                : null;
+            float reachedBadgeSize = Mathf.RoundToInt(Mathf.Clamp(rect.height * 0.18f, 28f, 54f));
+            Rect reachedBadgeRect = new Rect(rect.center.x - reachedBadgeSize * 0.5f, rect.y + rect.height * 0.15f, reachedBadgeSize, reachedBadgeSize);
+            if (reachedBadge != null) GameHUD.DrawSpriteIcon(reachedBadge, reachedBadgeRect);
+            Rect reachedNameRect = new Rect(rect.x + padding, reachedBadgeRect.yMax, rect.width - padding * 2f, rect.height * 0.14f);
+            GUIStyle reachedNameStyle = new GUIStyle(achievementStyle)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.065f, rect.height * 0.14f), 18f, 34f))
+            };
+            string reachedName = MilestoneAnnouncer.GetAchievementName(currentAchievement);
+            float reachedNameWidth = reachedNameStyle.CalcSize(new GUIContent(reachedName)).x;
+            if (reachedNameWidth > reachedNameRect.width) reachedNameStyle.fontSize = Mathf.Max(18, Mathf.RoundToInt(reachedNameStyle.fontSize * reachedNameRect.width / reachedNameWidth));
+            GUI.Label(reachedNameRect, reachedName, reachedNameStyle);
+        }
         if (nextAchievement < 0)
         {
-            GUI.Label(rect, "All achievements unlocked!", achievementStyle);
+            GUI.Label(new Rect(rect.x + padding, rect.y + rect.height * 0.58f, rect.width - padding * 2f, rect.height * 0.3f), "All achievements unlocked!", achievementStyle);
             GUI.color = old;
             return;
         }
-        float padding = Mathf.Clamp(rect.width * 0.04f, 12f, 28f);
-        int headingSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.095f, rect.height * 0.27f), 26f, 48f));
-        GUIStyle nextStyle = new GUIStyle(dividerStyle) { fontSize = headingSize, normal = { textColor = Color.white } };
-        Rect nextTitleRect = new Rect(rect.x + padding, rect.y + rect.height * 0.02f, rect.width - padding * 2f, rect.height * 0.18f);
-        float nextTitleWidth = nextStyle.CalcSize(new GUIContent("NEXT ACHIEVEMENT")).x;
-        if (nextTitleWidth > nextTitleRect.width) nextStyle.fontSize = Mathf.Max(20, Mathf.RoundToInt(nextStyle.fontSize * nextTitleRect.width / nextTitleWidth));
-        GUI.Label(nextTitleRect, "NEXT ACHIEVEMENT", nextStyle);
-        float badgeSize = Mathf.RoundToInt(Mathf.Clamp(rect.height * 0.30f, 32f, 66f));
-        float contentWidth = badgeSize + 8f + 92f;
+
+        Rect nextTitleRect = new Rect(rect.x + padding, rect.y + rect.height * 0.48f, rect.width - padding * 2f, rect.height * 0.13f);
+        GUI.Label(nextTitleRect, "NEXT ACHIEVEMENT", sectionStyle);
+        float badgeSize = Mathf.RoundToInt(Mathf.Clamp(rect.height * 0.18f, 28f, 54f));
+        float contentWidth = badgeSize + 8f + 72f;
         float contentX = rect.center.x - contentWidth * 0.5f;
         Sprite badge = !MilestoneAnnouncer.IsUnlocked(nextAchievement) && unknownAchievementBadge != null
             ? unknownAchievementBadge
@@ -195,19 +219,19 @@ public class GameOverUI : MonoBehaviour
                 ? achievementBadges[nextAchievement]
                 : unknownAchievementBadge;
         if (badge != null)
-            GameHUD.DrawSpriteIcon(badge, new Rect(contentX, rect.y + rect.height * 0.32f, badgeSize, badgeSize));
+            GameHUD.DrawSpriteIcon(badge, new Rect(contentX, rect.y + rect.height * 0.62f, badgeSize, badgeSize));
         GUIStyle mysteryStyle = new GUIStyle(achievementStyle)
         {
             alignment = TextAnchor.MiddleCenter,
-            fontSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.14f, rect.height * 0.36f), 28f, 52f))
+            fontSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.12f, rect.height * 0.23f), 24f, 40f))
         };
-        Rect mysteryRect = new Rect(contentX + badgeSize + 8f, rect.y + rect.height * 0.32f, 92f, badgeSize);
+        Rect mysteryRect = new Rect(contentX + badgeSize + 8f, rect.y + rect.height * 0.62f, 72f, badgeSize);
         float mysteryWidth = mysteryStyle.CalcSize(new GUIContent("??")).x;
         if (mysteryWidth > mysteryRect.width) mysteryStyle.fontSize = Mathf.Max(24, Mathf.RoundToInt(mysteryStyle.fontSize * mysteryRect.width / mysteryWidth));
         GUI.Label(mysteryRect, "??", mysteryStyle);
         float progress = MilestoneAnnouncer.GetProgress(nextAchievement, finalBlocks, finalPerfectStreak);
-        float barHeight = Mathf.RoundToInt(Mathf.Clamp(rect.height * 0.17f, 16f, 28f));
-        Rect bar = new Rect(rect.x + padding, rect.y + rect.height * 0.64f, rect.width - padding * 2f, barHeight);
+        float barHeight = Mathf.RoundToInt(Mathf.Clamp(rect.height * 0.09f, 12f, 22f));
+        Rect bar = new Rect(rect.x + padding, rect.y + rect.height * 0.82f, rect.width - padding * 2f, barHeight);
         DrawPill(bar, new Color(0.04f, 0.07f, 0.12f, 1f));
         GUI.color = Color.white;
         float fillWidth = bar.width * progress;
@@ -219,7 +243,7 @@ public class GameOverUI : MonoBehaviour
             fontSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.09f, rect.height * 0.22f), 24f, 36f)),
             alignment = TextAnchor.MiddleCenter
         };
-        Rect progressRect = new Rect(bar.x, rect.y + rect.height * 0.84f, bar.width, rect.height * 0.13f);
+        Rect progressRect = new Rect(bar.x, rect.y + rect.height * 0.91f, bar.width, rect.height * 0.08f);
         string progressText = MilestoneAnnouncer.GetCompactProgressText(nextAchievement, finalBlocks, finalPerfectStreak);
         float progressTextWidth = progressStyle.CalcSize(new GUIContent(progressText)).x;
         if (progressTextWidth > progressRect.width) progressStyle.fontSize = Mathf.Max(20, Mathf.RoundToInt(progressStyle.fontSize * progressRect.width / progressTextWidth));
@@ -359,7 +383,7 @@ public class GameOverUI : MonoBehaviour
         GUI.DrawTexture(new Rect(rect.x, rect.y, 2f, rect.height), Texture2D.whiteTexture);
         GUI.DrawTexture(new Rect(rect.xMax - 2f, rect.y, 2f, rect.height), Texture2D.whiteTexture);
         GUI.color = Color.white;
-        string content = unlocked ? "★  " + MilestoneAnnouncer.GetMessage(index) : MilestoneAnnouncer.GetFloor(index) + "  ???";
+        string content = unlocked ? "★  " + MilestoneAnnouncer.GetAchievementName(index) : MilestoneAnnouncer.GetTargetText(index) + "  ???";
         GUI.Label(new Rect(rect.x + 5f, rect.y + 3f, rect.width - 10f, rect.height - 6f), content, unlocked ? achievementStyle : lockedStyle);
         GUI.color = old;
     }

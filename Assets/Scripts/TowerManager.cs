@@ -29,6 +29,7 @@ public class TowerManager : MonoBehaviour
 
     [Header("Cenário")]
     public Sprite[] cloudSprites;
+    public Sprite airplaneSprite;
 
     [Header("Badges")]
     [Tooltip("A posição de cada sprite corresponde ao índice da conquista na tela; expanda o array para adicionar mais.")]
@@ -40,6 +41,7 @@ public class TowerManager : MonoBehaviour
     public AudioClip mainSong;
     public AudioClip blockPlacedSound;
     public AudioClip perfectPlacementSound;
+    public AudioClip gameOverMusic;
 
     [Header("Próximo bloco")]
     public float nextBlockSpawnDelay = 0.10f;
@@ -121,6 +123,7 @@ public class TowerManager : MonoBehaviour
         if (cloudBackground == null)
             cloudBackground = gameObject.AddComponent<CloudBackground>();
         cloudBackground.Initialize(cloudSprites, towerPresentation.cameraTransform);
+        cloudBackground.SetAirplaneSprite(airplaneSprite);
         menuBackdrop = GetComponent<MenuBackdrop>();
         if (menuBackdrop == null) menuBackdrop = gameObject.AddComponent<MenuBackdrop>();
         menuBackdrop.Initialize(blockPrefab, blockColors, windowModels);
@@ -176,7 +179,7 @@ public class TowerManager : MonoBehaviour
         SetCableVisible(true);
         gameStartTime = Time.time;
         PlayerPrefs.SetInt("TowerUp_GamesPlayed", PlayerPrefs.GetInt("TowerUp_GamesPlayed", 0) + 1);
-        if (PlayerPrefs.GetInt("TowerUp_GamesPlayed", 0) >= 10) MilestoneAnnouncer.Unlock(7);
+        if (PlayerPrefs.GetInt("TowerUp_GamesPlayed", 0) >= 10) MilestoneAnnouncer.Unlock(14);
         PlayerPrefs.Save();
         SpawnBlock();
     }
@@ -357,11 +360,10 @@ public class TowerManager : MonoBehaviour
             landedBodies.Add(landedBody);
 
         bool isPerfectFit = lastLandedBlock != null && TryPlayPerfectFitEffect(lastLandedBlock, landedBlock);
-        PlaySoundEffect(blockPlacedSound, 0.75f);
         if (isPerfectFit)
         {
-            perfectPlacementsThisRun++;
             PlaySoundEffect(perfectPlacementSound, 0.9f);
+            perfectPlacementsThisRun++;
             perfectStreak++;
             bestPerfectStreakThisRun = Mathf.Max(bestPerfectStreakThisRun, perfectStreak);
             StabilizePerfectTower();
@@ -369,6 +371,7 @@ public class TowerManager : MonoBehaviour
         }
         else
         {
+            PlaySoundEffect(blockPlacedSound, 0.75f);
             perfectStreak = 0;
         }
 
@@ -387,7 +390,12 @@ public class TowerManager : MonoBehaviour
     private void PlaySoundEffect(AudioClip clip, float volume)
     {
         if (clip != null && soundEffectsSource != null)
-            soundEffectsSource.PlayOneShot(clip, volume);
+        {
+            soundEffectsSource.Stop();
+            soundEffectsSource.clip = clip;
+            soundEffectsSource.volume = volume;
+            soundEffectsSource.Play();
+        }
     }
 
     private void StabilizePerfectTower()
@@ -531,6 +539,7 @@ public class TowerManager : MonoBehaviour
         Time.timeScale = 1f;
         gamePaused = false;
         gameOver = true;
+        musicSource.Pause();
         waitingForNextBlock = false;
         milestoneAnnouncer.Hide();
 
@@ -552,8 +561,10 @@ public class TowerManager : MonoBehaviour
             previousBestTime,
             previousBestBlocks,
             previousBestPerfectStreak,
-            MilestoneAnnouncer.GetNextAchievement(landedBlocks, bestPerfectStreakThisRun)
+            MilestoneAnnouncer.GetNextAchievement(landedBlocks, bestPerfectStreakThisRun),
+            MilestoneAnnouncer.GetLatestAchievementForRun(landedBlocks, bestPerfectStreakThisRun, PlayerPrefs.GetInt("TowerUp_GamesPlayed", 0))
         );
+        PlaySoundEffect(gameOverMusic, 0.9f);
         gameHUD.Hide();
         PlayerPrefs.Save();
 

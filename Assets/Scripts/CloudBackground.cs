@@ -5,6 +5,7 @@ using UnityEngine;
 public class CloudBackground : MonoBehaviour
 {
     private const int MaximumClouds = 2;
+    private const int AirTrafficUnlockBlock = 125;
     private const int StartAtBlock = 10;
     private const int FrequentAtBlock = 20;
     private const float FirstSpawnDelayMin = 1f;
@@ -27,6 +28,11 @@ public class CloudBackground : MonoBehaviour
     private int previousSpriteIndex = -1;
     private int spawnedCloudCount;
     private bool menuMode;
+    private Sprite airplaneSprite;
+    private readonly List<CloudInstance> airplanes = new List<CloudInstance>();
+    private float nextAirplaneTime;
+
+    public void SetAirplaneSprite(Sprite sprite) { airplaneSprite = sprite; }
 
     public void SetMenuMode(bool enabled)
     {
@@ -71,6 +77,7 @@ public class CloudBackground : MonoBehaviour
         }
 
         MoveClouds();
+        UpdateAirplanes(landedBlocks);
 
         if (Time.time >= nextSpawnTime)
         {
@@ -85,6 +92,54 @@ public class CloudBackground : MonoBehaviour
                 nextSpawnTime = Time.time + 2f;
             }
         }
+    }
+
+    private void UpdateAirplanes(int landedBlocks)
+    {
+        if (airplaneSprite == null || landedBlocks < AirTrafficUnlockBlock)
+        {
+            for (int i = 0; i < airplanes.Count; i++) airplanes[i].gameObject.SetActive(false);
+            return;
+        }
+
+        float halfViewWidth = targetCamera.orthographicSize * targetCamera.aspect;
+        float cameraY = targetCamera.transform.position.y;
+        for (int i = 0; i < airplanes.Count; i++)
+        {
+            CloudInstance plane = airplanes[i];
+            if (!plane.gameObject.activeSelf) continue;
+            Vector3 position = plane.gameObject.transform.position;
+            position.x += plane.direction * plane.speed * Time.deltaTime;
+            position.y = cameraY + plane.verticalOffset;
+            plane.gameObject.transform.position = position;
+            if ((plane.direction > 0f && position.x > halfViewWidth + 1f) || (plane.direction < 0f && position.x < -halfViewWidth - 1f))
+                plane.gameObject.SetActive(false);
+        }
+
+        if (Time.time < nextAirplaneTime) return;
+        CloudInstance available = null;
+        for (int i = 0; i < airplanes.Count; i++) if (!airplanes[i].gameObject.activeSelf) { available = airplanes[i]; break; }
+        if (available == null && airplanes.Count < 3)
+        {
+            var planeObject = new GameObject("Background Airplane");
+            planeObject.transform.SetParent(transform, false);
+            available = new CloudInstance { gameObject = planeObject, renderer = planeObject.AddComponent<SpriteRenderer>() };
+            available.renderer.sortingOrder = CloudSortingOrder - 1;
+            airplanes.Add(available);
+        }
+        if (available != null)
+        {
+            available.renderer.sprite = airplaneSprite;
+            float scale = 0.85f / Mathf.Max(airplaneSprite.bounds.size.x, 0.01f);
+            available.gameObject.transform.localScale = new Vector3(scale, scale, 1f);
+            available.direction = Random.value < 0.5f ? -1f : 1f;
+            available.renderer.flipX = available.direction < 0f;
+            available.speed = Random.Range(0.65f, 1.05f);
+            available.verticalOffset = Random.Range(-1.9f, 1.9f);
+            available.gameObject.transform.position = new Vector3(available.direction > 0f ? -halfViewWidth - 1f : halfViewWidth + 1f, cameraY + available.verticalOffset, CloudDepth + 0.2f);
+            available.gameObject.SetActive(true);
+        }
+        nextAirplaneTime = Time.time + Random.Range(5f, 9f);
     }
 
     private void MoveClouds()

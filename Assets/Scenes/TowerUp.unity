@@ -740,16 +740,24 @@ MonoBehaviour:
   - {r: 0.48, g: 0.78, b: 0.62, a: 1}
   clockIcon: {fileID: 8581363780399802525, guid: 743ac88d24b3a5f4d9f2e4685de325c7, type: 3}
   windowModels:
-  - {fileID: 7713244077584045223, guid: 995510f3568732b48a80e92a08c9fd4d, type: 3}
-  - {fileID: 58739036923892445, guid: 5af5641c084bc5243a1be284c4e1504a, type: 3}
+  - {fileID: 3443158547756714758, guid: ba7d6821b0c471e46a78418a2357f18d, type: 3}
   - {fileID: 4658918839677987374, guid: b275660ecac5d704e97004e817dd8d3f, type: 3}
   cloudSprites:
   - {fileID: 2900614698156060134, guid: b3501992c4785ee44b4414d17bbe328e, type: 3}
   - {fileID: 2406723831134214953, guid: f1df68df8136d1045aab149155c27c3b, type: 3}
+  airplaneSprite: {fileID: -71850760583209166, guid: 243c7059d5e87f84a8fe0fb4c20ced26, type: 3}
   achievementBadges:
   - {fileID: 0}
-  - {fileID: -8286109690014567829, guid: 7b60aa79ff6a82e4793042ccf87e66f2, type: 3}
   - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 7965130232154904159, guid: c7415c343da6b6447bbfffe03c28348b, type: 3}
+  - {fileID: 7549256188823212566, guid: b965ae1a6998de74cbf23293eecba4b4, type: 3}
+  - {fileID: 3564560341449503819, guid: b45dc839d3b36e648b14de3a0a8003f0, type: 3}
+  - {fileID: 1376926326144569740, guid: 7fb82834340cd744891bb11a3accd8e6, type: 3}
+  - {fileID: 4576172479274811335, guid: ccbca9e6a88841f4a909f7a645576060, type: 3}
+  - {fileID: -2597451534509500633, guid: b41e8ab9e3370eb40be49d84d422639f, type: 3}
   - {fileID: 1376926326144569740, guid: 7fb82834340cd744891bb11a3accd8e6, type: 3}
   - {fileID: 0}
   - {fileID: 0}
@@ -757,8 +765,9 @@ MonoBehaviour:
   - {fileID: 0}
   unknownAchievementBadge: {fileID: -3820763471016733500, guid: 1074ca3fddfaa234897d84010f79e687, type: 3}
   mainSong: {fileID: 8300000, guid: adaa15a4eb3635146836b416657d9b1d, type: 3}
-  blockPlacedSound: {fileID: 8300000, guid: d99ac0164f9690546866886f2698aab1, type: 3}
+  blockPlacedSound: {fileID: 8300000, guid: 899bf1b3d6f2d354b893da39b1f20630, type: 3}
   perfectPlacementSound: {fileID: 8300000, guid: d07348c490e92e54f9b460831294b419, type: 3}
+  gameOverMusic: {fileID: 8300000, guid: 53247fa08119df14aac4253090e183fa, type: 3}
   nextBlockSpawnDelay: 0.1
   spawnPointSettleTolerance: 0.1
 --- !u!114 &1479271988
