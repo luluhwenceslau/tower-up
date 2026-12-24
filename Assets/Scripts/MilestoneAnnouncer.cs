@@ -6,24 +6,24 @@ public class MilestoneAnnouncer : MonoBehaviour
     private static readonly int[] Floors = { 10, 25, 50, 75, 100, 125, 150, 175, 200, 250, 300 };
     private static readonly string[] FloorNames =
     {
-        "First Steps!", "Vertical Village!", "Above the Clouds!", "Beyond the Skyline!",
-        "Touching the Sky!", "Air Traffic!", "City of Stars!", "Edge of the Atmosphere!",
-        "Space Reached!", "Cosmic Architect!", "Beyond Infinity!"
+        "FIRST STEPS!", "VERTICAL VILLAGE!", "ABOVE THE CLOUDS!", "BEYOND THE SKYLINE!",
+        "TOUCHING THE SKY!", "AIR TRAFFIC!", "CITY OF STARS!", "EDGE OF THE ATMOSPHERE!",
+        "SPACE REACHED!", "COSMIC ARCHITECT!", "BEYOND INFINITY!"
     };
     // The floor milestones are also shown in the achievement list. The four named
     // achievements below them have separate progress and persistent unlock keys.
     private static readonly string[] AchievementNames =
     {
-        "First Steps!", "Vertical Village!", "Above the Clouds!", "Beyond the Skyline!", "Touching the Sky!",
-        "Air Traffic!", "City of Stars!", "Edge of the Atmosphere!", "Space Reached!", "Cosmic Architect!",
-        "Beyond Infinity!", "To Infinity", "Perfect Placement", "On a Roll", "Persistent Builder", "Tower Legend"
+        "FIRST STEPS!", "VERTICAL VILLAGE!", "ABOVE THE CLOUDS!", "BEYOND THE SKYLINE!", "TOUCHING THE SKY!",
+        "AIR TRAFFIC!", "CITY OF STARS!", "EDGE OF THE ATMOSPHERE!", "SPACE REACHED!", "COSMIC ARCHITECT!",
+        "BEYOND INFINITY!", "TO INFINITY", "PERFECT PLACEMENT", "ON A ROLL", "PERSISTENT BUILDER", "TOWER LEGEND"
     };
     private static readonly string[] AchievementDescriptions =
     {
-        "Reach 10 floors", "Reach 25 floors", "Reach 50 floors", "Reach 75 floors", "Reach 100 floors",
-        "Reach 125 floors", "Reach 150 floors", "Reach 175 floors", "Reach 200 floors", "Reach 250 floors",
-        "Reach 300 floors", "Reach space for the first time", "Make your first perfect placement",
-        "Make 5 perfect placements in a row", "Play 10 games", "Reach 300 floors"
+        "REACH 10 FLOORS", "REACH 25 FLOORS", "REACH 50 FLOORS", "REACH 75 FLOORS", "REACH 100 FLOORS",
+        "REACH 125 FLOORS", "REACH 150 FLOORS", "REACH 175 FLOORS", "REACH 200 FLOORS", "REACH 250 FLOORS",
+        "REACH 300 FLOORS", "REACH SPACE FOR THE FIRST TIME", "MAKE YOUR FIRST PERFECT PLACEMENT",
+        "MAKE 5 PERFECT PLACEMENTS IN A ROW", "PLAY 10 GAMES", "REACH 300 FLOORS"
     };
     private const string Key = "TowerUp_Achievement_";
     private const int ToInfinityIndex = 11;

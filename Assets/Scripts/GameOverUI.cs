@@ -203,7 +203,7 @@ public class GameOverUI : MonoBehaviour
         }
         if (nextAchievement < 0)
         {
-            GUI.Label(new Rect(rect.x + padding, rect.y + rect.height * 0.58f, rect.width - padding * 2f, rect.height * 0.3f), "All achievements unlocked!", achievementStyle);
+            GUI.Label(new Rect(rect.x + padding, rect.y + rect.height * 0.58f, rect.width - padding * 2f, rect.height * 0.3f), "ALL ACHIEVEMENTS UNLOCKED!", achievementStyle);
             GUI.color = old;
             return;
         }

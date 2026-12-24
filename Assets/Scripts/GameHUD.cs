@@ -1,5 +1,5 @@
-using UnityEngine;
 using System;
+using UnityEngine;
 
 [DisallowMultipleComponent]
 public class GameHUD : MonoBehaviour
@@ -27,8 +27,15 @@ public class GameHUD : MonoBehaviour
         isVisible = false;
     }
 
-    public void Show() { isVisible = true; }
-    public void SetPauseAction(Action action) { pauseAction = action; }
+    public void Show()
+    {
+        isVisible = true;
+    }
+
+    public void SetPauseAction(Action action)
+    {
+        pauseAction = action;
+    }
 
     private void OnGUI()
     {
@@ -42,21 +49,17 @@ public class GameHUD : MonoBehaviour
                 alignment = TextAnchor.MiddleLeft,
                 fontSize = 40,
                 fontStyle = FontStyle.Bold,
-                normal = { textColor = Color.white }
+                normal = { textColor = Color.white },
             };
 
-            counterStyle = new GUIStyle(timerStyle)
-            {
-                alignment = TextAnchor.MiddleLeft
-            };
+            counterStyle = new GUIStyle(timerStyle) { alignment = TextAnchor.MiddleLeft };
 
             streakStyle = new GUIStyle(counterStyle)
             {
                 alignment = TextAnchor.MiddleRight,
                 fontSize = 54,
-                normal = { textColor = Color.white }
+                normal = { textColor = Color.white },
             };
-
         }
 
         timerStyle.fontSize = Mathf.RoundToInt(Mathf.Clamp(Screen.width / 10f, 30f, 52f));
@@ -70,9 +73,26 @@ public class GameHUD : MonoBehaviour
         float pauseGap = pauseSize * 0.12f;
         float pauseBarX = pauseRect.center.x - pauseGap * 0.5f - pauseBarWidth;
         GUI.color = Color.white;
-        GUI.DrawTexture(new Rect(pauseBarX, pauseRect.center.y - pauseBarHeight * 0.5f, pauseBarWidth, pauseBarHeight), Texture2D.whiteTexture);
-        GUI.DrawTexture(new Rect(pauseBarX + pauseBarWidth + pauseGap, pauseRect.center.y - pauseBarHeight * 0.5f, pauseBarWidth, pauseBarHeight), Texture2D.whiteTexture);
-        if (GUI.Button(pauseRect, GUIContent.none, GUIStyle.none)) pauseAction?.Invoke();
+        GUI.DrawTexture(
+            new Rect(
+                pauseBarX,
+                pauseRect.center.y - pauseBarHeight * 0.5f,
+                pauseBarWidth,
+                pauseBarHeight
+            ),
+            Texture2D.whiteTexture
+        );
+        GUI.DrawTexture(
+            new Rect(
+                pauseBarX + pauseBarWidth + pauseGap,
+                pauseRect.center.y - pauseBarHeight * 0.5f,
+                pauseBarWidth,
+                pauseBarHeight
+            ),
+            Texture2D.whiteTexture
+        );
+        if (GUI.Button(pauseRect, GUIContent.none, GUIStyle.none))
+            pauseAction?.Invoke();
 
         float timerTextWidth = Mathf.Clamp(Screen.width * 0.27f, 90f, 190f);
         float timerLeft = pauseRect.xMax + 18f;
@@ -88,22 +108,42 @@ public class GameHUD : MonoBehaviour
         float counterGap = 5f;
         float counterRight = Screen.width - 16f;
         string counterText = ": " + stackedBlocks;
-        float counterTextWidth = Mathf.Max(48f, counterStyle.CalcSize(new GUIContent(counterText)).x + 4f);
+        float counterTextWidth = Mathf.Max(
+            48f,
+            counterStyle.CalcSize(new GUIContent(counterText)).x + 4f
+        );
         float counterLeft = counterRight - counterTextWidth - counterGap - counterIconSize;
         GUI.Label(
-            new Rect(counterLeft + counterIconSize + counterGap, top - 4f, counterTextWidth, counterIconSize + 8f),
+            new Rect(
+                counterLeft + counterIconSize + counterGap,
+                top - 4f,
+                counterTextWidth,
+                counterIconSize + 8f
+            ),
             counterText,
             counterStyle
         );
-        DrawSpriteIcon(blockIcon, new Rect(counterLeft, top + (iconSize - counterIconSize) * 0.5f, counterIconSize, counterIconSize));
+        DrawSpriteIcon(
+            blockIcon,
+            new Rect(
+                counterLeft,
+                top + (iconSize - counterIconSize) * 0.5f,
+                counterIconSize,
+                counterIconSize
+            )
+        );
 
         if (perfectStreak > 0)
         {
             float streakY = Mathf.Max(top + counterIconSize + 70f, Screen.height * 0.34f);
-            float streakWidth = Mathf.Clamp(Screen.width * 0.72f, 220f, 360f);
+            float streakWidth = Mathf.Clamp(Screen.width * 0.80f, 280f, 420f);
+
+            streakStyle.richText = true;
+            streakStyle.alignment = TextAnchor.MiddleRight;
+
             GUI.Label(
-                new Rect(Screen.width - streakWidth - 28f, streakY, streakWidth, 68f),
-                "★  " + perfectStreak,
+                new Rect(Screen.width - streakWidth - 65f, streakY, streakWidth, 90f),
+                "<size=68>★</size>  <size=46>" + perfectStreak + "</size>",
                 streakStyle
             );
         }
