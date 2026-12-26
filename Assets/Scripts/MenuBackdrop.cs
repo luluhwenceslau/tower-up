@@ -22,7 +22,7 @@ public class MenuBackdrop : MonoBehaviour
             ? baseCollider.bounds.max.y
             : Camera.main != null ? Camera.main.transform.position.y - Camera.main.orthographicSize + 0.5f : -4f;
         float centerX = Camera.main != null ? Camera.main.transform.position.x : 0f;
-        const int previewHeight = 4;
+        const int previewHeight = 3;
         float blockHeight = prefabRenderer.bounds.size.y;
         float halfHeight = blockHeight * 0.5f;
 

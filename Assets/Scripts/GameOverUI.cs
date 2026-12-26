@@ -111,34 +111,37 @@ public class GameOverUI : MonoBehaviour
 
         EnsureStyles();
 
-        float panelWidth = Mathf.Min(Screen.width * 0.9f, 980f);
-        float panelHeight = Mathf.Min(Screen.height * 0.96f, 1120f);
+        float panelWidth = Mathf.Min(Screen.width * 0.94f, 980f);
+        float panelHeight = Mathf.Min(Screen.height * 0.99f, 1160f);
         Rect panel = new Rect((Screen.width - panelWidth) * 0.5f, (Screen.height - panelHeight) * 0.5f, panelWidth, panelHeight);
         GUI.DrawTexture(panel, panelTexture, ScaleMode.StretchToFill, true);
 
         float padding = GetPanelPadding(panelWidth);
-        float gap = Mathf.Clamp(panelHeight * 0.02f, 12f, 24f);
+        float gap = Mathf.Clamp(panelHeight * 0.012f, 6f, 14f);
         float bottom = panel.yMax - padding;
         float y = panel.y + padding;
-        float titleHeight = Mathf.Clamp(panelHeight * 0.15f, 88f, 140f);
-        titleStyle.fontSize = Mathf.RoundToInt(Mathf.Clamp(panelWidth / 8.5f, 54f, 88f));
+        float titleHeight = isPausedScreen
+            ? Mathf.Clamp(panelHeight * 0.15f, 78f, 124f)
+            : Mathf.Clamp(panelHeight * 0.13f, 62f, 108f);
+        titleStyle.fontSize = Mathf.RoundToInt(Mathf.Clamp(panelWidth / 9.2f, 44f, 78f));
         outlineStyle.fontSize = titleStyle.fontSize;
         DrawColorfulTitle(isPausedScreen ? "PAUSED" : "GAME OVER", y, titleHeight);
         y += titleHeight + gap;
 
         float metricsHeight = isPausedScreen
             ? Mathf.Clamp(panelHeight * 0.18f, 78f, 116f)
-            : Mathf.Clamp(panelHeight * 0.13f, 74f, 106f);
-        DrawMetricColumns(new[] { FormatTime(finalTime), finalBlocks.ToString(), finalPerfectStreak.ToString() }, y, metricsHeight, resultStyle, 48f);
-        y += metricsHeight + gap * 0.65f;
+            : Mathf.Clamp(panelHeight * 0.15f, 66f, 92f);
+        string[] metricLabels = { "TIME", "BLOCKS", "PERFECT STREAK" };
+        DrawMetricColumns(metricLabels, new[] { FormatTime(finalTime), finalBlocks.ToString(), finalPerfectStreak.ToString() }, y, metricsHeight, resultStyle, 48f);
+        y += metricsHeight + gap * 0.55f;
         if (!isPausedScreen)
         {
-            float dividerHeight = 34f;
+            float dividerHeight = 22f;
             DrawRecordDivider(y, dividerHeight);
-            y += dividerHeight + gap * 0.65f;
+            y += dividerHeight + gap * 0.45f;
 
-            float recordsHeight = Mathf.Clamp(panelHeight * 0.11f, 58f, 84f);
-            DrawMetricColumns(new[]
+            float recordsHeight = Mathf.Clamp(panelHeight * 0.13f, 56f, 76f);
+            DrawMetricColumns(metricLabels, new[]
             {
                 previousBestTime > 0f ? FormatTime(previousBestTime) : "--:--",
                 previousBestBlocks > 0 ? previousBestBlocks.ToString() : "--",
@@ -151,11 +154,11 @@ public class GameOverUI : MonoBehaviour
         float buttonGap = Mathf.Clamp(panelWidth * 0.025f, 14f, 24f);
         float restartSize = isPausedScreen
             ? Mathf.Clamp((panelWidth - padding * 2f - buttonGap * 2f) / 3f, 58f, 106f)
-            : Mathf.Clamp(panelWidth * 0.14f, 106f, 150f);
+            : Mathf.Clamp(panelWidth * 0.13f, 64f, 112f);
         float restartY = bottom - restartSize;
         if (!isPausedScreen)
         {
-            Rect nextRect = new Rect(panel.x + padding, y, gridWidth, Mathf.Max(100f, restartY - y - gap));
+            Rect nextRect = new Rect(panel.x + padding, y, gridWidth, Mathf.Max(84f, restartY - y - gap));
             DrawNextAchievement(nextRect);
         }
         int buttonCount = isPausedScreen ? 3 : 2;
@@ -177,24 +180,25 @@ public class GameOverUI : MonoBehaviour
         GUI.DrawTexture(rect, Texture2D.whiteTexture);
         GUI.color = Color.white;
         float padding = Mathf.Clamp(rect.width * 0.04f, 12f, 28f);
-        int headingSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.075f, rect.height * 0.18f), 20f, 38f));
+        int headingSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.055f, rect.height * 0.14f), 14f, 26f));
         GUIStyle sectionStyle = new GUIStyle(dividerStyle) { fontSize = headingSize, normal = { textColor = Color.white } };
-        Rect reachedTitleRect = new Rect(rect.x + padding, rect.y + rect.height * 0.015f, rect.width - padding * 2f, rect.height * 0.14f);
-        string reachedTitle = currentAchievement >= 0 ? "ACHIEVEMENT REACHED" : "ACHIEVEMENT";
+        Rect reachedTitleRect = new Rect(rect.x + padding, rect.y + rect.height * 0.01f, rect.width - padding * 2f, rect.height * 0.12f);
+        string reachedTitle = currentAchievement >= 0 ? "CURRENT RECORD" : "ACHIEVEMENT";
         GUI.Label(reachedTitleRect, reachedTitle, sectionStyle);
         if (currentAchievement >= 0)
         {
             Sprite reachedBadge = achievementBadges != null && currentAchievement < achievementBadges.Length
                 ? achievementBadges[currentAchievement]
                 : null;
-            float reachedBadgeSize = Mathf.RoundToInt(Mathf.Clamp(rect.height * 0.18f, 28f, 54f));
-            Rect reachedBadgeRect = new Rect(rect.center.x - reachedBadgeSize * 0.5f, rect.y + rect.height * 0.15f, reachedBadgeSize, reachedBadgeSize);
+            float reachedBadgeSize = Mathf.RoundToInt(Mathf.Clamp(rect.height * 0.19f, 18f, 58f));
+            Rect reachedBadgeRect = new Rect(rect.center.x - reachedBadgeSize * 0.5f, rect.y + rect.height * 0.13f, reachedBadgeSize, reachedBadgeSize);
             if (reachedBadge != null) GameHUD.DrawSpriteIcon(reachedBadge, reachedBadgeRect);
-            Rect reachedNameRect = new Rect(rect.x + padding, reachedBadgeRect.yMax, rect.width - padding * 2f, rect.height * 0.14f);
+            float reachedNameY = reachedBadge != null ? reachedBadgeRect.yMax : rect.y + rect.height * 0.14f;
+            Rect reachedNameRect = new Rect(rect.x + padding, reachedNameY, rect.width - padding * 2f, rect.height * (reachedBadge != null ? 0.14f : 0.20f));
             GUIStyle reachedNameStyle = new GUIStyle(achievementStyle)
             {
                 alignment = TextAnchor.MiddleCenter,
-                fontSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.065f, rect.height * 0.14f), 18f, 34f))
+                fontSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.085f, rect.height * 0.22f), 18f, 40f))
             };
             string reachedName = MilestoneAnnouncer.GetAchievementName(currentAchievement);
             float reachedNameWidth = reachedNameStyle.CalcSize(new GUIContent(reachedName)).x;
@@ -208,10 +212,12 @@ public class GameOverUI : MonoBehaviour
             return;
         }
 
-        Rect nextTitleRect = new Rect(rect.x + padding, rect.y + rect.height * 0.48f, rect.width - padding * 2f, rect.height * 0.13f);
-        GUI.Label(nextTitleRect, "NEXT ACHIEVEMENT", sectionStyle);
-        float badgeSize = Mathf.RoundToInt(Mathf.Clamp(rect.height * 0.18f, 28f, 54f));
-        float contentWidth = badgeSize + 8f + 72f;
+        float nextTitleY = rect.y + rect.height * (currentAchievement >= 0 ? 0.47f : 0.24f);
+        Rect nextTitleRect = new Rect(rect.x + padding, nextTitleY, rect.width - padding * 2f, rect.height * 0.12f);
+        GUIStyle nextHeadingStyle = new GUIStyle(sectionStyle) { fontSize = Mathf.Max(18, Mathf.RoundToInt(sectionStyle.fontSize * 0.78f)) };
+        GUI.Label(nextTitleRect, "NEXT ACHIEVEMENT", nextHeadingStyle);
+        float badgeSize = Mathf.RoundToInt(Mathf.Clamp(rect.height * 0.20f, 18f, 64f));
+        float contentWidth = badgeSize + 8f + 76f;
         float contentX = rect.center.x - contentWidth * 0.5f;
         Sprite badge = !MilestoneAnnouncer.IsUnlocked(nextAchievement) && unknownAchievementBadge != null
             ? unknownAchievementBadge
@@ -219,18 +225,18 @@ public class GameOverUI : MonoBehaviour
                 ? achievementBadges[nextAchievement]
                 : unknownAchievementBadge;
         if (badge != null)
-            GameHUD.DrawSpriteIcon(badge, new Rect(contentX, rect.y + rect.height * 0.62f, badgeSize, badgeSize));
+            GameHUD.DrawSpriteIcon(badge, new Rect(contentX, nextTitleY + rect.height * 0.12f, badgeSize, badgeSize));
         GUIStyle mysteryStyle = new GUIStyle(achievementStyle)
         {
             alignment = TextAnchor.MiddleCenter,
-            fontSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.12f, rect.height * 0.23f), 24f, 40f))
+            fontSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.10f, rect.height * 0.20f), 24f, 38f))
         };
-        Rect mysteryRect = new Rect(contentX + badgeSize + 8f, rect.y + rect.height * 0.62f, 72f, badgeSize);
+        Rect mysteryRect = new Rect(contentX + badgeSize + 8f, nextTitleY + rect.height * 0.12f, 76f, badgeSize);
         float mysteryWidth = mysteryStyle.CalcSize(new GUIContent("??")).x;
         if (mysteryWidth > mysteryRect.width) mysteryStyle.fontSize = Mathf.Max(24, Mathf.RoundToInt(mysteryStyle.fontSize * mysteryRect.width / mysteryWidth));
         GUI.Label(mysteryRect, "??", mysteryStyle);
         float progress = MilestoneAnnouncer.GetProgress(nextAchievement, finalBlocks, finalPerfectStreak);
-        float barHeight = Mathf.RoundToInt(Mathf.Clamp(rect.height * 0.09f, 12f, 22f));
+        float barHeight = Mathf.RoundToInt(Mathf.Clamp(rect.height * 0.06f, 10f, 16f));
         Rect bar = new Rect(rect.x + padding, rect.y + rect.height * 0.82f, rect.width - padding * 2f, barHeight);
         DrawPill(bar, new Color(0.04f, 0.07f, 0.12f, 1f));
         GUI.color = Color.white;
@@ -243,7 +249,7 @@ public class GameOverUI : MonoBehaviour
             fontSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(rect.width * 0.09f, rect.height * 0.22f), 24f, 36f)),
             alignment = TextAnchor.MiddleCenter
         };
-        Rect progressRect = new Rect(bar.x, rect.y + rect.height * 0.91f, bar.width, rect.height * 0.08f);
+        Rect progressRect = new Rect(bar.x, rect.y + rect.height * 0.89f, bar.width, rect.height * 0.09f);
         string progressText = MilestoneAnnouncer.GetCompactProgressText(nextAchievement, finalBlocks, finalPerfectStreak);
         float progressTextWidth = progressStyle.CalcSize(new GUIContent(progressText)).x;
         if (progressTextWidth > progressRect.width) progressStyle.fontSize = Mathf.Max(20, Mathf.RoundToInt(progressStyle.fontSize * progressRect.width / progressTextWidth));
@@ -342,7 +348,7 @@ public class GameOverUI : MonoBehaviour
         }
     }
 
-    private void DrawMetricColumns(string[] values, float y, float rowHeight, GUIStyle style, float iconSize)
+    private void DrawMetricColumns(string[] labels, string[] values, float y, float rowHeight, GUIStyle style, float iconSize)
     {
         Rect panel = GetPanelRect();
         float padding = GetPanelPadding(panel.width);
@@ -350,8 +356,8 @@ public class GameOverUI : MonoBehaviour
         for (int i = 0; i < 3; i++)
         {
             float centerX = panel.x + padding + columnWidth * (i + 0.5f);
-            float displayedIconSize = Mathf.Min(iconSize, columnWidth * 0.45f, rowHeight * 0.38f);
-            Rect iconRect = new Rect(centerX - displayedIconSize * 0.5f, y + rowHeight * 0.06f, displayedIconSize, displayedIconSize);
+            float displayedIconSize = Mathf.Min(iconSize, columnWidth * 0.45f, rowHeight * 0.31f);
+            Rect iconRect = new Rect(centerX - displayedIconSize * 0.5f, y + rowHeight * 0.025f, displayedIconSize, displayedIconSize);
             if (i == 0) GameHUD.DrawSpriteIcon(clockIcon, iconRect);
             else if (i == 1) GameHUD.DrawSpriteIcon(blockIcon, iconRect);
             else
@@ -359,13 +365,23 @@ public class GameOverUI : MonoBehaviour
                 metricStarStyle.fontSize = Mathf.RoundToInt(displayedIconSize * 0.9f);
                 GUI.Label(iconRect, "★", metricStarStyle);
             }
+            GUIStyle labelStyle = new GUIStyle(dividerStyle)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = Mathf.RoundToInt(Mathf.Clamp(rowHeight * 0.16f, 10f, 16f)),
+                normal = { textColor = new Color(0.82f, 0.88f, 0.94f) }
+            };
+            Rect labelRect = new Rect(centerX - columnWidth * 0.5f, y + rowHeight * 0.35f, columnWidth, rowHeight * 0.20f);
+            float labelWidth = labelStyle.CalcSize(new GUIContent(labels[i])).x;
+            if (labelWidth > labelRect.width) labelStyle.fontSize = Mathf.Max(9, Mathf.RoundToInt(labelStyle.fontSize * labelRect.width / labelWidth));
+            GUI.Label(labelRect, labels[i], labelStyle);
             float fitFontSize = columnWidth / Mathf.Max(2f, values[i].Length * 0.56f);
             GUIStyle valueStyle = new GUIStyle(style)
             {
                 alignment = TextAnchor.MiddleCenter,
                 fontSize = Mathf.RoundToInt(Mathf.Clamp(Mathf.Min(style.fontSize, fitFontSize, rowHeight * 0.42f), 18f, 46f))
             };
-            GUI.Label(new Rect(centerX - columnWidth * 0.5f, y + rowHeight * 0.58f, columnWidth, rowHeight * 0.39f), values[i], valueStyle);
+            GUI.Label(new Rect(centerX - columnWidth * 0.5f, y + rowHeight * 0.57f, columnWidth, rowHeight * 0.40f), values[i], valueStyle);
         }
     }
 
@@ -397,7 +413,7 @@ public class GameOverUI : MonoBehaviour
 
     private static float GetPanelPadding(float panelWidth)
     {
-        return Mathf.Clamp(panelWidth * 0.065f, 18f, 72f);
+        return Mathf.Clamp(panelWidth * 0.055f, 18f, 58f);
     }
 
     private static Texture2D CreatePanelTexture()

@@ -7,18 +7,23 @@ public class TowerManager : MonoBehaviour
 {
     private const float PerfectFitHorizontalTolerance = 0.025f;
     private static bool startRunAfterSceneReload;
+    private static readonly int[][] ContrastingColorChoices =
+    {
+        new[] { 1, 2, 5 }, new[] { 0, 3, 4 }, new[] { 0, 3, 5 },
+        new[] { 1, 2, 4 }, new[] { 1, 3, 5 }, new[] { 0, 2, 4 }
+    };
 
     [Header("Blocos")]
     public GameObject blockPrefab;
     public Transform spawnPoint;
     public Color[] blockColors =
     {
-        new Color(0.94f, 0.48f, 0.48f), // Coral pastel
-        new Color(1.00f, 0.68f, 0.46f), // Pêssego
-        new Color(0.96f, 0.80f, 0.44f), // Amarelo manteiga
-        new Color(0.94f, 0.55f, 0.68f), // Rosa
-        new Color(0.68f, 0.58f, 0.88f), // Lavanda
-        new Color(0.48f, 0.78f, 0.62f)  // Verde menta
+        new Color(1.00f, 0.84f, 0.04f), // Amarelo vivo
+        new Color(0.48f, 0.17f, 1.00f), // Roxo complementar
+        new Color(0.00f, 0.70f, 0.85f), // Azul ciano
+        new Color(1.00f, 0.35f, 0.12f), // Laranja complementar
+        new Color(0.00f, 0.78f, 0.33f), // Verde vivo
+        new Color(1.00f, 0.18f, 0.58f)  // Magenta complementar
     };
 
     [Header("Ícones da interface")]
@@ -43,6 +48,7 @@ public class TowerManager : MonoBehaviour
     public AudioClip perfectPlacementSound;
     public AudioClip gameOverMusic;
 
+
     [Header("Próximo bloco")]
     public float nextBlockSpawnDelay = 0.10f;
     public float spawnPointSettleTolerance = 0.1f;
@@ -57,8 +63,6 @@ public class TowerManager : MonoBehaviour
     private Transform lastLandedBlock;
     private float nextBlockSpawnTime;
     private int previousColorIndex = -1;
-    private int[] colorOrder;
-    private int nextColorOrderIndex;
     private int nextWindowModelIndex;
     private readonly List<Rigidbody2D> landedBodies = new List<Rigidbody2D>();
 
@@ -170,7 +174,6 @@ public class TowerManager : MonoBehaviour
         perfectPlacementsThisRun = 0;
         landedBodies.Clear();
         lastLandedBlock = null;
-        milestoneAnnouncer.ResetRun();
         gameOverUI.Hide();
         gameHUD.Show();
         mainMenuUI.Hide();
@@ -178,8 +181,10 @@ public class TowerManager : MonoBehaviour
         cloudBackground.SetMenuMode(false);
         SetCableVisible(true);
         gameStartTime = Time.time;
-        PlayerPrefs.SetInt("TowerUp_GamesPlayed", PlayerPrefs.GetInt("TowerUp_GamesPlayed", 0) + 1);
-        if (PlayerPrefs.GetInt("TowerUp_GamesPlayed", 0) >= 10) MilestoneAnnouncer.Unlock(14);
+        int gamesPlayed = PlayerPrefs.GetInt("TowerUp_GamesPlayed", 0) + 1;
+        PlayerPrefs.SetInt("TowerUp_GamesPlayed", gamesPlayed);
+        milestoneAnnouncer.ResetRun(gamesPlayed);
+        if (gamesPlayed >= 10) MilestoneAnnouncer.Unlock(14);
         PlayerPrefs.Save();
         SpawnBlock();
     }
@@ -301,32 +306,21 @@ public class TowerManager : MonoBehaviour
         if (blockColors == null || blockColors.Length == 0)
             return;
 
-        if (colorOrder == null || colorOrder.Length != blockColors.Length || nextColorOrderIndex >= colorOrder.Length)
+        int colorIndex;
+        if (previousColorIndex >= 0 && blockColors.Length >= 6 && previousColorIndex < 6)
         {
-            colorOrder = new int[blockColors.Length];
-            for (int i = 0; i < colorOrder.Length; i++)
-                colorOrder[i] = i;
-
-            for (int i = colorOrder.Length - 1; i > 0; i--)
-            {
-                int swapIndex = Random.Range(0, i + 1);
-                int temporary = colorOrder[i];
-                colorOrder[i] = colorOrder[swapIndex];
-                colorOrder[swapIndex] = temporary;
-            }
-
-            if (colorOrder.Length > 1 && colorOrder[0] == previousColorIndex)
-            {
-                int swapIndex = Random.Range(1, colorOrder.Length);
-                int temporary = colorOrder[0];
-                colorOrder[0] = colorOrder[swapIndex];
-                colorOrder[swapIndex] = temporary;
-            }
-
-            nextColorOrderIndex = 0;
+            int[] choices = ContrastingColorChoices[previousColorIndex];
+            colorIndex = choices[Random.Range(0, choices.Length)];
         }
-
-        int colorIndex = colorOrder[nextColorOrderIndex++];
+        else if (previousColorIndex >= 0 && blockColors.Length > 1)
+        {
+            colorIndex = Random.Range(0, blockColors.Length - 1);
+            if (colorIndex >= previousColorIndex) colorIndex++;
+        }
+        else
+        {
+            colorIndex = Random.Range(0, blockColors.Length);
+        }
 
         SpriteRenderer spriteRenderer = block.GetComponent<SpriteRenderer>();
         if (spriteRenderer != null)
@@ -498,22 +492,6 @@ public class TowerManager : MonoBehaviour
         SpawnBlock();
     }
 
-    // Encerramento da partida
-    public void TriggerGameOver(Transform landedBlock)
-    {
-        if (gameOver)
-            return;
-
-        FinishGameOver();
-
-        Rigidbody2D rb = landedBlock.GetComponent<Rigidbody2D>();
-
-        if (rb != null)
-        {
-            rb.AddTorque(8f, ForceMode2D.Impulse);
-        }
-    }
-
     public void TriggerGameOver()
     {
         if (gameOver)
@@ -571,6 +549,3 @@ public class TowerManager : MonoBehaviour
         Debug.Log("GAME OVER!");
     }
 }
-
-//TODO: ESPAÇAMENTO NO TOP DOS ITENS DE CONTADOR E DE TEMPO DE PARTIDA, MUITO GRUDADO NO LIMITE DA CENA
-//TODO: TEXTO DE PRÓXIMA CONQUISTA MUITO GRANDE E A CONQUISTA EM SI PEQUENA E COM UM ESPAÇAMENTO MUITO GRANDE ENTRE ESSAS DUAS INFORMAÇÕES

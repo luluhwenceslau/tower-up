@@ -732,12 +732,12 @@ MonoBehaviour:
   blockPrefab: {fileID: 8022183073016604396, guid: d24ff3c5ede7445468433c22d3a3cbc9, type: 3}
   spawnPoint: {fileID: 1642263851}
   blockColors:
-  - {r: 0.94, g: 0.48, b: 0.48, a: 1}
-  - {r: 1, g: 0.68, b: 0.46, a: 1}
-  - {r: 0.96, g: 0.8, b: 0.44, a: 1}
-  - {r: 0.94, g: 0.55, b: 0.68, a: 1}
-  - {r: 0.68, g: 0.58, b: 0.88, a: 1}
-  - {r: 0.48, g: 0.78, b: 0.62, a: 1}
+  - {r: 1, g: 0.84, b: 0.04, a: 1}
+  - {r: 0.48, g: 0.17, b: 1, a: 1}
+  - {r: 0, g: 0.7, b: 0.85, a: 1}
+  - {r: 1, g: 0.35, b: 0.12, a: 1}
+  - {r: 0, g: 0.78, b: 0.33, a: 1}
+  - {r: 1, g: 0.18, b: 0.58, a: 1}
   clockIcon: {fileID: 8581363780399802525, guid: 743ac88d24b3a5f4d9f2e4685de325c7, type: 3}
   windowModels:
   - {fileID: 3443158547756714758, guid: ba7d6821b0c471e46a78418a2357f18d, type: 3}

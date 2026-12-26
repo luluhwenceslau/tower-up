@@ -64,7 +64,7 @@ public class GameHUD : MonoBehaviour
 
         timerStyle.fontSize = Mathf.RoundToInt(Mathf.Clamp(Screen.width / 10f, 30f, 52f));
         counterStyle.fontSize = timerStyle.fontSize;
-        const float top = 8f;
+        float top = Mathf.Clamp(Screen.height * 0.025f, 20f, 32f);
         float pauseSize = Mathf.Clamp(Screen.width * 0.15f, 56f, 70f);
         float iconSize = Mathf.Clamp(Screen.width * 0.12f, 36f, 50f);
         Rect pauseRect = new Rect(16f, top + (iconSize - pauseSize) * 0.5f, pauseSize, pauseSize);
