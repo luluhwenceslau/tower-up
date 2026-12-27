@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections.Generic;
 
 [DisallowMultipleComponent]
 public class MilestoneAnnouncer : MonoBehaviour
@@ -32,8 +31,6 @@ public class MilestoneAnnouncer : MonoBehaviour
     private const int OnARollIndex = 13;
     private const int PersistentBuilderIndex = 14;
     private const int TowerLegendIndex = 15;
-    private static int activeRunId = -1;
-    private static readonly HashSet<int> AnnouncedFloorsThisRun = new HashSet<int>();
     private const float MessageDuration = 3.2f;
     private const float FadeInDuration = 0.3f;
     private const float FadeOutStart = 2.55f;
@@ -123,16 +120,7 @@ public class MilestoneAnnouncer : MonoBehaviour
         if (streak >= 5) Unlock(OnARollIndex);
     }
 
-    public void ResetRun(int runId)
-    {
-        if (activeRunId != runId)
-        {
-            activeRunId = runId;
-            AnnouncedFloorsThisRun.Clear();
-        }
-        nextMilestoneIndex = 0;
-        isVisible = false;
-    }
+    public void ResetRun() { nextMilestoneIndex = 0; isVisible = false; }
 
     public static int GetNextAchievement(int floors, int streak)
     {
@@ -174,21 +162,21 @@ public class MilestoneAnnouncer : MonoBehaviour
         return "1 PERFECT";
     }
 
-    public void UpdateProgress(int landedBlocks)
+    public bool UpdateProgress(int landedBlocks)
     {
-        if (isVisible) return;
+        if (isVisible) return false;
         while (nextMilestoneIndex < Floors.Length && landedBlocks >= Floors[nextMilestoneIndex])
         {
             int index = nextMilestoneIndex++;
-            if (!AnnouncedFloorsThisRun.Add(Floors[index])) continue;
             Unlock(index);
             if (Floors[index] == 200) Unlock(ToInfinityIndex);
             if (Floors[index] == 300) Unlock(TowerLegendIndex);
             activeMessage = FloorNames[index];
             shownAt = Time.unscaledTime;
             isVisible = true;
-            return;
+            return true;
         }
+        return false;
     }
 
     public void Hide() => isVisible = false;

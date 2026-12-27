@@ -174,6 +174,7 @@ public class TowerManager : MonoBehaviour
         perfectPlacementsThisRun = 0;
         landedBodies.Clear();
         lastLandedBlock = null;
+        milestoneAnnouncer.ResetRun();
         gameOverUI.Hide();
         gameHUD.Show();
         mainMenuUI.Hide();
@@ -183,7 +184,6 @@ public class TowerManager : MonoBehaviour
         gameStartTime = Time.time;
         int gamesPlayed = PlayerPrefs.GetInt("TowerUp_GamesPlayed", 0) + 1;
         PlayerPrefs.SetInt("TowerUp_GamesPlayed", gamesPlayed);
-        milestoneAnnouncer.ResetRun(gamesPlayed);
         if (gamesPlayed >= 10) MilestoneAnnouncer.Unlock(14);
         PlayerPrefs.Save();
         SpawnBlock();
@@ -245,8 +245,8 @@ public class TowerManager : MonoBehaviour
         towerPresentation.UpdatePresentation(landedBlocks, lastLandedBlock);
         cloudBackground.UpdateClouds(landedBlocks);
         skyProgression.UpdateSky(landedBlocks);
-        milestoneAnnouncer.UpdateProgress(landedBlocks);
-        milestoneAnnouncer.SetDisplayPosition(towerPresentation.cameraTransform, GetMilestoneDisplayPosition());
+        if (milestoneAnnouncer.UpdateProgress(landedBlocks))
+            milestoneAnnouncer.SetDisplayPosition(towerPresentation.cameraTransform, GetMilestoneDisplayPosition());
         starFieldBackground.UpdateProgress(landedBlocks);
         gameHUD.SetProgress(Time.time - gameStartTime, landedBlocks, perfectStreak);
         TrySpawnNextBlock();

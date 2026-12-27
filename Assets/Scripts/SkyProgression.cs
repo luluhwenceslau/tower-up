@@ -3,54 +3,79 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class SkyProgression : MonoBehaviour
 {
-    private const float ColorBlendSpeed = 0.8f;
-    private static readonly int[] BlockMilestones = { 0, 20, 40, 60, 80, 100, 150, 200 };
-    private static readonly Color[] SkyColors =
+    private const float BlendSpeed = 0.8f;   // velocidade da transição
+    private const float ScreenSpan = 35f;    // blocos de "céu" visíveis de baixo a cima
+    private const int Steps = 64;
+
+    private static readonly float[] Heights = { 0, 30, 50, 65, 80, 100, 125, 160, 200 };
+    private static readonly Color[] Colors =
     {
-        new Color(0.42745098f, 0.7176471f, 0.9098039f), // Dia: azul atual
-        new Color(0.42745098f, 0.7176471f, 0.9098039f), // Dia até o bloco 20
-        new Color(0.76f, 0.65f, 0.62f),                 // Pôr do sol suave, rosado
-        new Color(0.52f, 0.47f, 0.61f),                 // Anoitecer violeta
-        new Color(0.20f, 0.27f, 0.43f),                 // Noite azul
-        new Color(0.075f, 0.10f, 0.22f),                // Céu estrelado
-        new Color(0.018f, 0.025f, 0.065f),              // Limite da atmosfera
-        new Color(0.004f, 0.006f, 0.016f)               // Espaço
+        new Color(0.68f, 0.87f, 0.98f), // azul claro
+        new Color(0.40f, 0.69f, 0.94f), // azul do dia
+        new Color(0.70f, 0.66f, 0.94f), // lilás
+        new Color(1.00f, 0.66f, 0.55f), // pêssego
+        new Color(0.86f, 0.40f, 0.62f), // rosa
+        new Color(0.44f, 0.25f, 0.62f), // violeta
+        new Color(0.16f, 0.17f, 0.48f), // azul noite
+        new Color(0.05f, 0.07f, 0.24f), // céu estrelado
+        new Color(0.01f, 0.01f, 0.05f)  // espaço
     };
 
     private Camera targetCamera;
+    private Transform sky;
+    private Texture2D texture;
+    private float targetHeight;
+    private float currentHeight;
 
     public void Initialize(Camera cameraToTint)
     {
         targetCamera = cameraToTint;
+        targetHeight = currentHeight = 0f;
+        if (sky != null) return;
+
+        texture = new Texture2D(1, Steps, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear
+        };
+        var renderer = new GameObject("SkyGradient").AddComponent<SpriteRenderer>();
+        renderer.sprite = Sprite.Create(texture, new Rect(0, 0, 1, Steps), new Vector2(0.5f, 0.5f), 1f);
+        renderer.sortingOrder = -32000;
+        sky = renderer.transform;
+        sky.SetParent(targetCamera.transform, false);
+        Paint();
     }
 
     public void UpdateSky(int landedBlocks)
     {
-        if (targetCamera == null)
-            return;
-
-        int lastSegment = BlockMilestones.Length - 1;
-        for (int i = 0; i < lastSegment; i++)
-        {
-            if (landedBlocks > BlockMilestones[i + 1])
-                continue;
-
-            float progress = Mathf.InverseLerp(
-                BlockMilestones[i],
-                BlockMilestones[i + 1],
-                landedBlocks
-            );
-            progress = Mathf.SmoothStep(0f, 1f, progress);
-            ApplySkyColor(Color.Lerp(SkyColors[i], SkyColors[i + 1], progress));
-            return;
-        }
-
-        ApplySkyColor(SkyColors[lastSegment]);
+        targetHeight = landedBlocks;
     }
 
-    private void ApplySkyColor(Color targetColor)
+    private void LateUpdate()
     {
-        float blend = 1f - Mathf.Exp(-ColorBlendSpeed * Time.deltaTime);
-        targetCamera.backgroundColor = Color.Lerp(targetCamera.backgroundColor, targetColor, blend);
+        if (sky == null) return;
+
+        float blend = 1f - Mathf.Exp(-BlendSpeed * Time.deltaTime);
+        currentHeight = Mathf.Lerp(currentHeight, targetHeight, blend);
+        Paint();
+
+        float height = targetCamera.orthographicSize * 2f;
+        sky.localPosition = new Vector3(0f, 0f, targetCamera.farClipPlane * 0.9f);
+        sky.localScale = new Vector3(height * targetCamera.aspect, height / Steps, 1f);
+    }
+
+    private void Paint()
+    {
+        for (int y = 0; y < Steps; y++)
+            texture.SetPixel(0, y, Sample(currentHeight + ScreenSpan * y / (Steps - 1)));
+        texture.Apply();
+    }
+
+    private static Color Sample(float height)
+    {
+        for (int i = 1; i < Heights.Length; i++)
+            if (height <= Heights[i])
+                return Color.Lerp(Colors[i - 1], Colors[i], Mathf.InverseLerp(Heights[i - 1], Heights[i], height));
+        return Colors[Colors.Length - 1];
     }
 }

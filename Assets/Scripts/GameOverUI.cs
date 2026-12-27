@@ -31,6 +31,7 @@ public class GameOverUI : MonoBehaviour
     private Texture2D playIconTexture;
     private Texture2D progressCircleTexture;
     private Texture2D panelTexture;
+    private Texture2D recordTrophyTexture;
     private int nextAchievement = -1;
     private int currentAchievement = -1;
     private Action menuAction;
@@ -116,7 +117,7 @@ public class GameOverUI : MonoBehaviour
         EnsureStyles();
 
         float panelWidth = Mathf.Min(Screen.width * 0.94f, 980f);
-        float panelHeight = Mathf.Min(Screen.height * 0.99f, 1160f);
+        float panelHeight = Mathf.Min(Screen.height * 0.98f, 1160f);
         Rect panel = new Rect(
             (Screen.width - panelWidth) * 0.5f,
             (Screen.height - panelHeight) * 0.5f,
@@ -127,8 +128,9 @@ public class GameOverUI : MonoBehaviour
 
         float padding = GetPanelPadding(panelWidth);
         float gap = Mathf.Clamp(panelHeight * 0.012f, 6f, 14f);
-        float bottom = panel.yMax - padding;
-        float y = panel.y + padding;
+        float verticalPadding = isPausedScreen ? panelHeight * 0.12f : padding;
+        float bottom = panel.yMax - verticalPadding;
+        float y = panel.y + verticalPadding;
         float titleHeight = isPausedScreen
             ? Mathf.Clamp(panelHeight * 0.15f, 78f, 124f)
             : Mathf.Clamp(panelHeight * 0.13f, 62f, 108f);
@@ -137,7 +139,9 @@ public class GameOverUI : MonoBehaviour
         DrawColorfulTitle(isPausedScreen ? "PAUSED" : "GAME OVER", y, titleHeight);
         y += titleHeight + gap;
 
-        float metricsHeight = panelWidth * 0.19f;
+        float metricsHeight = panelWidth * (isPausedScreen ? 0.19f : 0.21f);
+        if (isPausedScreen)
+            y = panel.y + (panel.height - metricsHeight) * 0.5f;
         string[] metricLabels = { "TIME", "BLOCKS", "PERFECT STREAK" };
         DrawMetricColumns(
             metricLabels,
@@ -154,7 +158,7 @@ public class GameOverUI : MonoBehaviour
             DrawRecordDivider(y, dividerHeight);
             y += dividerHeight + gap * 0.45f;
 
-            float recordsHeight = panelWidth * 0.21f;
+            float recordsHeight = panelWidth * 0.16f;
             DrawMetricColumns(
                 metricLabels,
                 new[]
@@ -183,7 +187,7 @@ public class GameOverUI : MonoBehaviour
                 panel.x + padding,
                 y,
                 gridWidth,
-                Mathf.Max(84f, restartY - y - gap)
+                Mathf.Max(80f, restartY - y - gap)
             );
             DrawNextAchievement(nextRect);
         }
@@ -339,6 +343,7 @@ public class GameOverUI : MonoBehaviour
         homeIconTexture = CreateHomeIconTexture();
         playIconTexture = CreatePlayIconTexture();
         progressCircleTexture = CreateProgressCircleTexture();
+        recordTrophyTexture = CreateRecordTrophyTexture(64);
         achievementStyle = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,
@@ -389,30 +394,47 @@ public class GameOverUI : MonoBehaviour
         }
     }
 
-    private void DrawMetricColumns(string[] labels, string[] values, float y, float rowHeight, GUIStyle style, float iconSize)
-{
-    Rect panel = GetPanelRect();
-    float w = panel.width;
-    float side = w * 0.08f;
-    float columnWidth = (w - side * 2f) / 3f;
-    float valueSize = w * (style == recordStyle ? 0.075f : 0.062f);
-    float icon = w * 0.06f;
-
-    for (int i = 0; i < 3; i++)
+    private void DrawMetricColumns(
+        string[] labels,
+        string[] values,
+        float y,
+        float rowHeight,
+        GUIStyle style,
+        float iconSize
+    )
     {
-        float x = panel.x + side + columnWidth * i;
-        Rect iconRect = new Rect(x + (columnWidth - icon) * 0.5f, y, icon, icon);
-        if (i == 0) GameHUD.DrawSpriteIcon(clockIcon, iconRect);
-        else if (i == 1) GameHUD.DrawSpriteIcon(blockIcon, iconRect);
-        else DrawText(iconRect, "★", icon, new Color(1f, 0.82f, 0.36f));
+        Rect panel = GetPanelRect();
+        float w = panel.width;
+        float side = w * 0.08f;
+        float columnWidth = (w - side * 2f) / 3f;
+        float valueSize = w * (style == recordStyle ? 0.06f : 0.075f);
+        float icon = w * 0.058f;
 
-        DrawText(new Rect(x, y + icon, columnWidth, w * 0.04f),
-            labels[i], w * 0.028f, new Color(0.65f, 0.72f, 0.82f));
-        DrawText(new Rect(x, y + icon + w * 0.04f, columnWidth, w * 0.09f),
-            values[i], valueSize, Color.white);
+        for (int i = 0; i < 3; i++)
+        {
+            float x = panel.x + side + columnWidth * i;
+            Rect iconRect = new Rect(x + (columnWidth - icon) * 0.5f, y, icon, icon);
+            if (i == 0)
+                GameHUD.DrawSpriteIcon(clockIcon, iconRect);
+            else if (i == 1)
+                DrawBlockGridIcon(iconRect);
+            else
+                DrawText(iconRect, "★", icon, new Color(1f, 0.82f, 0.36f));
+
+            DrawText(
+                new Rect(x, y + icon, columnWidth, w * 0.04f),
+                labels[i],
+                w * 0.028f,
+                new Color(0.65f, 0.72f, 0.82f)
+            );
+            DrawText(
+                new Rect(x, y + icon + w * 0.04f, columnWidth, w * 0.09f),
+                values[i],
+                valueSize,
+                Color.white
+            );
+        }
     }
-}
-
 
     private Rect GetPanelRect()
     {
@@ -468,7 +490,7 @@ public class GameOverUI : MonoBehaviour
     private void DrawRecordDivider(float y, float height)
     {
         const float lineWidth = 300f;
-        const float starGap = 24f;
+        const float starGap = 28f;
         const float lineHeight = 2f;
         float center = Screen.width * 0.5f;
         float lineY = y + height * 0.5f - lineHeight * 0.5f;
@@ -484,7 +506,75 @@ public class GameOverUI : MonoBehaviour
             Texture2D.whiteTexture
         );
         GUI.color = previousColor;
-        GUI.Label(new Rect(center - 30f, y, 60f, height), "★", dividerStyle);
+        float trophySize = Mathf.Min(height * 1.9f, 64f);
+        GUI.color = new Color(1f, 0.82f, 0.36f, 1f);
+        GUI.DrawTexture(
+            new Rect(
+                center - trophySize * 0.5f,
+                y + (height - trophySize) * 0.5f,
+                trophySize,
+                trophySize
+            ),
+            recordTrophyTexture,
+            ScaleMode.ScaleToFit,
+            true
+        );
+        GUI.color = previousColor;
+    }
+
+    private static void DrawBlockGridIcon(Rect rect)
+    {
+        float gap = Mathf.Max(1f, rect.width * 0.09f);
+        float tileSize = (Mathf.Min(rect.width, rect.height) - gap) * 0.5f;
+        float totalSize = tileSize * 2f + gap;
+        float left = rect.center.x - totalSize * 0.5f;
+        float top = rect.center.y - totalSize * 0.5f;
+        GUI.color = new Color(0.96f, 0.95f, 0.88f, 1f);
+        GUI.DrawTexture(new Rect(left, top, tileSize, tileSize), Texture2D.whiteTexture);
+        GUI.DrawTexture(
+            new Rect(left + tileSize + gap, top, tileSize, tileSize),
+            Texture2D.whiteTexture
+        );
+        GUI.DrawTexture(
+            new Rect(left, top + tileSize + gap, tileSize, tileSize),
+            Texture2D.whiteTexture
+        );
+        GUI.DrawTexture(
+            new Rect(left + tileSize + gap, top + tileSize + gap, tileSize, tileSize),
+            Texture2D.whiteTexture
+        );
+        GUI.color = Color.white;
+    }
+
+    private static Texture2D CreateRecordTrophyTexture(int size)
+    {
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear,
+            hideFlags = HideFlags.HideAndDontSave,
+        };
+        Color32[] pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            bool cup =
+                y >= 12
+                && y <= 35
+                && x >= 17
+                && x <= 47
+                && Mathf.Abs(x - 32) <= 8 + (35 - y) * 0.22f;
+            bool leftHandle =
+                x >= 8 && x <= 20 && y >= 16 && y <= 31 && (x <= 12 || y <= 19 || y >= 28);
+            bool rightHandle =
+                x >= 44 && x <= 56 && y >= 16 && y <= 31 && (x >= 52 || y <= 19 || y >= 28);
+            bool stem = x >= 28 && x <= 36 && y >= 34 && y <= 45;
+            bool pedestal = x >= 20 && x <= 44 && y >= 45 && y <= 52;
+            if (cup || leftHandle || rightHandle || stem || pedestal)
+                pixels[(size - 1 - y) * size + x] = Color.white;
+        }
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        return texture;
     }
 
     private void DrawRestartButton(float x, float y, float size)
@@ -818,6 +908,8 @@ public class GameOverUI : MonoBehaviour
             Destroy(progressCircleTexture);
         if (panelTexture != null)
             Destroy(panelTexture);
+        if (recordTrophyTexture != null)
+            Destroy(recordTrophyTexture);
     }
 
     private static string FormatTime(float seconds)
@@ -833,4 +925,8 @@ public class GameOverUI : MonoBehaviour
     }
 }
 
-//TODO: Aumentar altura tela game over e o texto GAME OVER
+//TODO: TELA DE PAUSE VOLTA SOLTANDO O BLOCO
+//TODO: CORRIGIR BORDA PIXELADA DA TELA GAME OVER
+//TODO: CORRIGIR TAMANHO DOS ITENS DENTRO DA TELA GAME OVER
+//TODO: REDEFINIR MARCOS
+//TODO: TELA DE CONQUISTAS COM ÍCONES ERRADOS E AJUSTAR TAMANHO
