@@ -6,7 +6,7 @@ public class CloudBackground : MonoBehaviour
 {
     private const int MaximumClouds = 2;
     private const int AirTrafficUnlockBlock = 125;
-    private const int StartAtBlock = 10;
+    private const int StartAtBlock = 19;
     private const int FrequentAtBlock = 20;
     private const float FirstSpawnDelayMin = 1f;
     private const float FirstSpawnDelayMax = 3f;

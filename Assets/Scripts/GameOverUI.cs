@@ -417,7 +417,7 @@ public class GameOverUI : MonoBehaviour
             if (i == 0)
                 GameHUD.DrawSpriteIcon(clockIcon, iconRect);
             else if (i == 1)
-                DrawBlockGridIcon(iconRect);
+                GameHUD.DrawBlockGridIcon(iconRect);
             else
                 DrawText(iconRect, "★", icon, new Color(1f, 0.82f, 0.36f));
 
@@ -455,14 +455,16 @@ public class GameOverUI : MonoBehaviour
 
     private static Texture2D CreatePanelTexture()
     {
-        const int size = 128;
+        const int size = 512;
         var pixels = new Color32[size * size];
-        const float radius = 18f;
+        const float scale = size / 128f;
+        const float radius = 18f * scale;
+        float center = (size - 1f) * 0.5f;
         for (int y = 0; y < size; y++)
         for (int x = 0; x < size; x++)
         {
-            float dx = Mathf.Abs(x - 63.5f) - (63.5f - radius);
-            float dy = Mathf.Abs(y - 63.5f) - (63.5f - radius);
+            float dx = Mathf.Abs(x - center) - (center - radius);
+            float dy = Mathf.Abs(y - center) - (center - radius);
             float distance =
                 Mathf.Sqrt(
                     Mathf.Max(dx, 0f) * Mathf.Max(dx, 0f) + Mathf.Max(dy, 0f) * Mathf.Max(dy, 0f)
@@ -471,8 +473,8 @@ public class GameOverUI : MonoBehaviour
                 - radius;
             Color color =
                 distance > 0f ? new Color(0, 0, 0, 0)
-                : distance > -5f ? new Color(0.28f, 0.17f, 0.12f, 0.98f)
-                : distance > -9f ? new Color(0.93f, 0.76f, 0.49f, 0.98f)
+                : distance > -5f * scale ? new Color(0.28f, 0.17f, 0.12f, 0.98f)
+                : distance > -9f * scale ? new Color(0.93f, 0.76f, 0.49f, 0.98f)
                 : new Color(0.035f, 0.065f, 0.10f, 0.88f);
             pixels[y * size + x] = color;
         }
@@ -520,30 +522,6 @@ public class GameOverUI : MonoBehaviour
             true
         );
         GUI.color = previousColor;
-    }
-
-    private static void DrawBlockGridIcon(Rect rect)
-    {
-        float gap = Mathf.Max(1f, rect.width * 0.09f);
-        float tileSize = (Mathf.Min(rect.width, rect.height) - gap) * 0.5f;
-        float totalSize = tileSize * 2f + gap;
-        float left = rect.center.x - totalSize * 0.5f;
-        float top = rect.center.y - totalSize * 0.5f;
-        GUI.color = new Color(0.96f, 0.95f, 0.88f, 1f);
-        GUI.DrawTexture(new Rect(left, top, tileSize, tileSize), Texture2D.whiteTexture);
-        GUI.DrawTexture(
-            new Rect(left + tileSize + gap, top, tileSize, tileSize),
-            Texture2D.whiteTexture
-        );
-        GUI.DrawTexture(
-            new Rect(left, top + tileSize + gap, tileSize, tileSize),
-            Texture2D.whiteTexture
-        );
-        GUI.DrawTexture(
-            new Rect(left + tileSize + gap, top + tileSize + gap, tileSize, tileSize),
-            Texture2D.whiteTexture
-        );
-        GUI.color = Color.white;
     }
 
     private static Texture2D CreateRecordTrophyTexture(int size)
@@ -925,10 +903,9 @@ public class GameOverUI : MonoBehaviour
     }
 }
 
-//TODO: TELA DE PAUSE VOLTA SOLTANDO O BLOCO
-//TODO: CORRIGIR BORDA PIXELADA DA TELA GAME OVER
+
 //TODO: TELA DE RECORDES CONFUSA - INSERIR LEGENDAS
+//TODO: TROCAR ÍCONE DE BLOCO TELA DE RECORDE
 //TODO: CORRIGIR TAMANHO DOS ITENS DENTRO DA TELA GAME OVER
-//TODO: TELA DE CONQUISTAS COM ÍCONES ERRADOS E AJUSTAR TAMANHO
-//TODO: TROCAR ÍCONE DE BLOCO
-//TODO: NUVENS APENAS APÓS MARCO "ABOVE THE CLOUDS!"
+//TODO: TELA DE CONQUISTAS - Ajustar Novos ícones
+//TODO: ORGANIZAR MELHOR OS ARQUIVOS - SEPARAR TELAS

@@ -123,8 +123,7 @@ public class GameHUD : MonoBehaviour
             counterText,
             counterStyle
         );
-        DrawSpriteIcon(
-            blockIcon,
+        DrawBlockGridIcon(
             new Rect(
                 counterLeft,
                 top + (iconSize - counterIconSize) * 0.5f,
@@ -184,6 +183,21 @@ public class GameHUD : MonoBehaviour
             fitted.x += (rect.width - fitted.width) * 0.5f;
         }
         GUI.DrawTextureWithTexCoords(fitted, sprite.texture, uv, true);
+    }
+
+    public static void DrawBlockGridIcon(Rect rect)
+    {
+        float gap = Mathf.Max(1f, Mathf.Min(rect.width, rect.height) * 0.09f);
+        float tileSize = (Mathf.Min(rect.width, rect.height) - gap) * 0.5f;
+        float totalSize = tileSize * 2f + gap;
+        float left = rect.center.x - totalSize * 0.5f;
+        float top = rect.center.y - totalSize * 0.5f;
+        GUI.color = new Color(0.96f, 0.95f, 0.88f, 1f);
+        GUI.DrawTexture(new Rect(left, top, tileSize, tileSize), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(left + tileSize + gap, top, tileSize, tileSize), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(left, top + tileSize + gap, tileSize, tileSize), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(left + tileSize + gap, top + tileSize + gap, tileSize, tileSize), Texture2D.whiteTexture);
+        GUI.color = Color.white;
     }
 
     private static string FormatTime(float seconds)

@@ -1,6 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 
 public class TowerManager : MonoBehaviour
@@ -9,8 +9,12 @@ public class TowerManager : MonoBehaviour
     private static bool startRunAfterSceneReload;
     private static readonly int[][] ContrastingColorChoices =
     {
-        new[] { 1, 2, 5 }, new[] { 0, 3, 4 }, new[] { 0, 3, 5 },
-        new[] { 1, 2, 4 }, new[] { 1, 3, 5 }, new[] { 0, 2, 4 }
+        new[] { 1, 2, 5 },
+        new[] { 0, 3, 4 },
+        new[] { 0, 3, 5 },
+        new[] { 1, 2, 4 },
+        new[] { 1, 3, 5 },
+        new[] { 0, 2, 4 },
     };
 
     [Header("Blocos")]
@@ -23,7 +27,7 @@ public class TowerManager : MonoBehaviour
         new Color(0.00f, 0.70f, 0.85f), // Azul ciano
         new Color(1.00f, 0.35f, 0.12f), // Laranja complementar
         new Color(0.00f, 0.78f, 0.33f), // Verde vivo
-        new Color(1.00f, 0.18f, 0.58f)  // Magenta complementar
+        new Color(1.00f, 0.18f, 0.58f), // Magenta complementar
     };
 
     [Header("Ícones da interface")]
@@ -37,8 +41,11 @@ public class TowerManager : MonoBehaviour
     public Sprite airplaneSprite;
 
     [Header("Badges")]
-    [Tooltip("A posição de cada sprite corresponde ao índice da conquista na tela; expanda o array para adicionar mais.")]
+    [Tooltip(
+        "A posição de cada sprite corresponde ao índice da conquista na tela; expanda o array para adicionar mais."
+    )]
     public Sprite[] achievementBadges;
+
     [Tooltip("Imagem mostrada em todas as conquistas ainda bloqueadas.")]
     public Sprite unknownAchievementBadge;
 
@@ -47,7 +54,6 @@ public class TowerManager : MonoBehaviour
     public AudioClip blockPlacedSound;
     public AudioClip perfectPlacementSound;
     public AudioClip gameOverMusic;
-
 
     [Header("Próximo bloco")]
     public float nextBlockSpawnDelay = 0.10f;
@@ -80,6 +86,9 @@ public class TowerManager : MonoBehaviour
     private MenuBackdrop menuBackdrop;
     private AudioSource musicSource;
     private AudioSource soundEffectsSource;
+    private bool waitForMouseReleaseAfterResume;
+    private float inputBlockedUntil;
+    private bool releaseRequested;
 
     void Awake()
     {
@@ -94,21 +103,25 @@ public class TowerManager : MonoBehaviour
         gameHUD.SetClockIcon(clockIcon);
         gameOverUI.SetClockIcon(clockIcon);
 
-        SpriteRenderer blockRenderer = blockPrefab != null ? blockPrefab.GetComponent<SpriteRenderer>() : null;
+        SpriteRenderer blockRenderer =
+            blockPrefab != null ? blockPrefab.GetComponent<SpriteRenderer>() : null;
         Sprite blockSprite = blockRenderer != null ? blockRenderer.sprite : null;
         gameHUD.SetBlockIcon(blockSprite);
         gameOverUI.SetBlockIcon(blockSprite);
         gameOverUI.SetAchievementBadges(achievementBadges, unknownAchievementBadge);
         mainMenuUI = GetComponent<MainMenuUI>();
-        if (mainMenuUI == null) mainMenuUI = gameObject.AddComponent<MainMenuUI>();
+        if (mainMenuUI == null)
+            mainMenuUI = gameObject.AddComponent<MainMenuUI>();
         mainMenuUI.Initialize(this, achievementBadges, unknownAchievementBadge);
         gameOverUI.SetActions(RestartGame, ShowMainMenu, ResumeGame);
         gameHUD.SetPauseAction(PauseGame);
         gameHUD.Hide();
 
         AudioSource[] audioSources = GetComponents<AudioSource>();
-        musicSource = audioSources.Length > 0 ? audioSources[0] : gameObject.AddComponent<AudioSource>();
-        soundEffectsSource = audioSources.Length > 1 ? audioSources[1] : gameObject.AddComponent<AudioSource>();
+        musicSource =
+            audioSources.Length > 0 ? audioSources[0] : gameObject.AddComponent<AudioSource>();
+        soundEffectsSource =
+            audioSources.Length > 1 ? audioSources[1] : gameObject.AddComponent<AudioSource>();
         musicSource.playOnAwake = false;
         musicSource.loop = true;
         musicSource.spatialBlend = 0f;
@@ -129,7 +142,8 @@ public class TowerManager : MonoBehaviour
         cloudBackground.Initialize(cloudSprites, towerPresentation.cameraTransform);
         cloudBackground.SetAirplaneSprite(airplaneSprite);
         menuBackdrop = GetComponent<MenuBackdrop>();
-        if (menuBackdrop == null) menuBackdrop = gameObject.AddComponent<MenuBackdrop>();
+        if (menuBackdrop == null)
+            menuBackdrop = gameObject.AddComponent<MenuBackdrop>();
         menuBackdrop.Initialize(blockPrefab, blockColors, windowModels);
 
         skyProgression = GetComponent<SkyProgression>();
@@ -150,7 +164,8 @@ public class TowerManager : MonoBehaviour
     // Inicialização e atualização do jogo
     void Start()
     {
-        if (mainSong != null) musicSource.Play();
+        if (mainSong != null)
+            musicSource.Play();
         if (startRunAfterSceneReload)
         {
             startRunAfterSceneReload = false;
@@ -184,8 +199,10 @@ public class TowerManager : MonoBehaviour
         gameStartTime = Time.time;
         int gamesPlayed = PlayerPrefs.GetInt("TowerUp_GamesPlayed", 0) + 1;
         PlayerPrefs.SetInt("TowerUp_GamesPlayed", gamesPlayed);
-        if (gamesPlayed >= 10) MilestoneAnnouncer.Unlock(14);
+        if (gamesPlayed >= 10)
+            MilestoneAnnouncer.Unlock(14);
         PlayerPrefs.Save();
+        BlockInput();
         SpawnBlock();
     }
 
@@ -201,6 +218,24 @@ public class TowerManager : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
+    private void OnGUI()
+    {
+        GUI.depth = 10;
+
+        Event e = Event.current;
+        if (
+            e.type == EventType.MouseDown
+            && e.button == 0
+            && !gameOver
+            && !gamePaused
+            && !mainMenuUI.IsVisible
+            && !waitForMouseReleaseAfterResume
+        )
+        {
+            releaseRequested = true;
+        }
+    }
+
     public void RestartGame()
     {
         Time.timeScale = 1f;
@@ -210,16 +245,25 @@ public class TowerManager : MonoBehaviour
 
     private void PauseGame()
     {
-        if (gameOver || gamePaused || mainMenuUI.IsVisible) return;
+        if (gameOver || gamePaused || mainMenuUI.IsVisible)
+            return;
         gamePaused = true;
         gameHUD.Hide();
         gameOverUI.ShowPaused(Time.time - gameStartTime, landedBlocks, perfectPlacementsThisRun);
         Time.timeScale = 0f;
     }
 
+    private void BlockInput()
+    {
+        waitForMouseReleaseAfterResume = true;
+        inputBlockedUntil = Time.unscaledTime + 0.3f;
+    }
+
     private void ResumeGame()
     {
-        if (!gamePaused) return;
+        if (!gamePaused)
+            return;
+        BlockInput();
         gamePaused = false;
         Time.timeScale = 1f;
         gameOverUI.Hide();
@@ -237,16 +281,26 @@ public class TowerManager : MonoBehaviour
             return;
         }
 
-        if (currentBlock != null && Mouse.current.leftButton.wasPressedThisFrame)
+        if (waitForMouseReleaseAfterResume)
+        {
+            bool pressed = Mouse.current != null && Mouse.current.leftButton.isPressed;
+            if (!pressed && Time.unscaledTime >= inputBlockedUntil)
+                waitForMouseReleaseAfterResume = false;
+        }
+        else if (currentBlock != null && releaseRequested)
         {
             ReleaseBlock();
         }
+        releaseRequested = false;
 
         towerPresentation.UpdatePresentation(landedBlocks, lastLandedBlock);
         cloudBackground.UpdateClouds(landedBlocks);
         skyProgression.UpdateSky(landedBlocks);
         if (milestoneAnnouncer.UpdateProgress(landedBlocks))
-            milestoneAnnouncer.SetDisplayPosition(towerPresentation.cameraTransform, GetMilestoneDisplayPosition());
+            milestoneAnnouncer.SetDisplayPosition(
+                towerPresentation.cameraTransform,
+                GetMilestoneDisplayPosition()
+            );
         starFieldBackground.UpdateProgress(landedBlocks);
         gameHUD.SetProgress(Time.time - gameStartTime, landedBlocks, perfectStreak);
         TrySpawnNextBlock();
@@ -264,16 +318,21 @@ public class TowerManager : MonoBehaviour
 
     private Vector3 GetMilestoneDisplayPosition()
     {
-        Collider2D landedCollider = lastLandedBlock != null ? lastLandedBlock.GetComponent<Collider2D>() : null;
-        float towerTopY = landedCollider != null ? landedCollider.bounds.max.y : spawnPoint.position.y;
+        Collider2D landedCollider =
+            lastLandedBlock != null ? lastLandedBlock.GetComponent<Collider2D>() : null;
+        float towerTopY =
+            landedCollider != null ? landedCollider.bounds.max.y : spawnPoint.position.y;
 
-        SpriteRenderer prefabRenderer = blockPrefab != null ? blockPrefab.GetComponent<SpriteRenderer>() : null;
-        float hangingBlockHalfHeight = prefabRenderer != null ? prefabRenderer.bounds.extents.y : 0f;
+        SpriteRenderer prefabRenderer =
+            blockPrefab != null ? blockPrefab.GetComponent<SpriteRenderer>() : null;
+        float hangingBlockHalfHeight =
+            prefabRenderer != null ? prefabRenderer.bounds.extents.y : 0f;
         float hangingBlockBottomY = spawnPoint.position.y - hangingBlockHalfHeight;
         float centerY = (towerTopY + hangingBlockBottomY) * 0.5f;
-        float centerX = lastLandedBlock != null
-            ? (lastLandedBlock.position.x + spawnPoint.position.x) * 0.5f
-            : spawnPoint.position.x;
+        float centerX =
+            lastLandedBlock != null
+                ? (lastLandedBlock.position.x + spawnPoint.position.x) * 0.5f
+                : spawnPoint.position.x;
 
         return new Vector3(centerX, centerY, 0f);
     }
@@ -315,7 +374,8 @@ public class TowerManager : MonoBehaviour
         else if (previousColorIndex >= 0 && blockColors.Length > 1)
         {
             colorIndex = Random.Range(0, blockColors.Length - 1);
-            if (colorIndex >= previousColorIndex) colorIndex++;
+            if (colorIndex >= previousColorIndex)
+                colorIndex++;
         }
         else
         {
@@ -353,7 +413,8 @@ public class TowerManager : MonoBehaviour
         if (landedBody != null && !landedBodies.Contains(landedBody))
             landedBodies.Add(landedBody);
 
-        bool isPerfectFit = lastLandedBlock != null && TryPlayPerfectFitEffect(lastLandedBlock, landedBlock);
+        bool isPerfectFit =
+            lastLandedBlock != null && TryPlayPerfectFitEffect(lastLandedBlock, landedBlock);
         if (isPerfectFit)
         {
             PlaySoundEffect(perfectPlacementSound, 0.9f);
@@ -371,7 +432,8 @@ public class TowerManager : MonoBehaviour
 
         landedBlocks++;
         for (int i = 0; i < MilestoneAnnouncer.Count; i++)
-            if (landedBlocks >= MilestoneAnnouncer.GetFloor(i)) MilestoneAnnouncer.Unlock(i);
+            if (landedBlocks >= MilestoneAnnouncer.GetFloor(i))
+                MilestoneAnnouncer.Unlock(i);
         lastLandedBlock = landedBlock;
 
         if (waitingForNextBlock)
@@ -443,13 +505,14 @@ public class TowerManager : MonoBehaviour
 
     private bool TryPlayPerfectFitEffect(Transform lowerBlock, Transform upperBlock)
     {
-        if (Mathf.Abs(upperBlock.position.x - lowerBlock.position.x) > PerfectFitHorizontalTolerance)
+        if (
+            Mathf.Abs(upperBlock.position.x - lowerBlock.position.x) > PerfectFitHorizontalTolerance
+        )
             return false;
 
-        float relativeRotation = Mathf.Abs(Mathf.DeltaAngle(
-            lowerBlock.eulerAngles.z,
-            upperBlock.eulerAngles.z
-        ));
+        float relativeRotation = Mathf.Abs(
+            Mathf.DeltaAngle(lowerBlock.eulerAngles.z, upperBlock.eulerAngles.z)
+        );
         if (relativeRotation > 1.5f)
             return false;
 
@@ -540,7 +603,11 @@ public class TowerManager : MonoBehaviour
             previousBestBlocks,
             previousBestPerfectStreak,
             MilestoneAnnouncer.GetNextAchievement(landedBlocks, bestPerfectStreakThisRun),
-            MilestoneAnnouncer.GetLatestAchievementForRun(landedBlocks, bestPerfectStreakThisRun, PlayerPrefs.GetInt("TowerUp_GamesPlayed", 0))
+            MilestoneAnnouncer.GetLatestAchievementForRun(
+                landedBlocks,
+                bestPerfectStreakThisRun,
+                PlayerPrefs.GetInt("TowerUp_GamesPlayed", 0)
+            )
         );
         PlaySoundEffect(gameOverMusic, 0.9f);
         gameHUD.Hide();

@@ -747,9 +747,9 @@ MonoBehaviour:
   - {fileID: 2406723831134214953, guid: f1df68df8136d1045aab149155c27c3b, type: 3}
   airplaneSprite: {fileID: -71850760583209166, guid: 243c7059d5e87f84a8fe0fb4c20ced26, type: 3}
   achievementBadges:
+  - {fileID: 1083518628292019821, guid: e7f2ae99e5b0fdf44811966b8a0c48ab, type: 3}
   - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 7868909494100203025, guid: aa6860ee3e479a447bc8a39299405b7a, type: 3}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 7965130232154904159, guid: c7415c343da6b6447bbfffe03c28348b, type: 3}
@@ -758,10 +758,10 @@ MonoBehaviour:
   - {fileID: 1376926326144569740, guid: 7fb82834340cd744891bb11a3accd8e6, type: 3}
   - {fileID: 4576172479274811335, guid: ccbca9e6a88841f4a909f7a645576060, type: 3}
   - {fileID: -2597451534509500633, guid: b41e8ab9e3370eb40be49d84d422639f, type: 3}
-  - {fileID: 1376926326144569740, guid: 7fb82834340cd744891bb11a3accd8e6, type: 3}
   - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 645566439107703108, guid: be35dbde4d713cd42bf38318908e3885, type: 3}
+  - {fileID: -1151393077093173850, guid: 095b38a6a216f824db3de00f505ff6ef, type: 3}
+  - {fileID: 1105741602069831780, guid: d7c07d47128a8654aa64f90641453f6e, type: 3}
   - {fileID: 0}
   unknownAchievementBadge: {fileID: -3820763471016733500, guid: 1074ca3fddfaa234897d84010f79e687, type: 3}
   mainSong: {fileID: 8300000, guid: adaa15a4eb3635146836b416657d9b1d, type: 3}
